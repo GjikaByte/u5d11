@@ -1,0 +1,79 @@
+package andi.u5d11.services;
+
+import andi.gestione_prenotazione_viaggi.entities.Dipendente;
+import andi.gestione_prenotazione_viaggi.exceptions.BadRequestException;
+import andi.gestione_prenotazione_viaggi.exceptions.NotFoundException;
+import andi.gestione_prenotazione_viaggi.payloads.DipendentePayload;
+import andi.gestione_prenotazione_viaggi.repositories.DipendenteRepository;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+
+@Service
+@Slf4j
+public class DipendenteService {
+
+    private final DipendenteRepository dipendenteRepository;
+
+    @Autowired
+    public DipendenteService(DipendenteRepository dipendenteRepository) {
+        this.dipendenteRepository = dipendenteRepository;
+    }
+
+    public Dipendente save(DipendentePayload payload) {
+
+        this.dipendenteRepository.findByEmail(payload.getEmail()).ifPresent(autore -> {
+            throw new BadRequestException("L'email " + autore.getEmail() + " è già in uso!");
+        });
+        Dipendente newDipendente = new Dipendente(payload.getUsername(), payload.getNome(), payload.getCognome(), payload.getEmail());
+        Dipendente savedDipendente = this.dipendenteRepository.save(newDipendente);
+        log.info("Il dipendente con Cognome " + savedDipendente.getCognome() + " è stato salvato correttamente!");
+        return savedDipendente;
+    }
+
+    public Page<Dipendente> findAll(int page, int size, String orderBy, String sortCriteria) {
+        if (size > 100 || size < 0) size = 10;
+        if (page < 0) page = 0;
+
+        Pageable pageable = PageRequest.of(page, size,
+                sortCriteria.equals("desc") ? Sort.by(orderBy).descending() : Sort.by(orderBy));
+        return this.dipendenteRepository.findAll(pageable);
+    }
+
+    public Dipendente findById(UUID dipendenteId) {
+        return this.dipendenteRepository.findById(dipendenteId)
+                .orElseThrow(() -> new NotFoundException(dipendenteId));
+    }
+
+    public Dipendente findByIdAndUpdate(UUID dipendenteId, DipendentePayload payload) {
+        Dipendente found = this.findById(dipendenteId);
+        if (!found.getEmail().equals(payload.getEmail())) this.dipendenteRepository.findByEmail(payload.getEmail()).ifPresent(dipendente -> {
+            throw new BadRequestException("L'email " + dipendente.getEmail() + " è già in uso!");
+        });
+
+        found.setNome(payload.getNome());
+        found.setCognome(payload.getCognome());
+        found.setUsername(payload.getUsername());
+        found.setEmail(payload.getEmail());
+
+        Dipendente modifiedDipendente = this.dipendenteRepository.save(found);
+
+        log.info("Il dipendente con id " + modifiedDipendente.getId_dipendente() + " è stato modificato correttamente");
+
+        return modifiedDipendente;
+    }
+
+    public void findByIdAndDelete(UUID dipendenteId) {
+        Dipendente found = this.findById(dipendenteId);
+        this.dipendenteRepository.delete(found);
+        log.info("Il dipendente con id " + dipendenteId + " è stato eliminato correttamente");
+
+    }
+}
+
