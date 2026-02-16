@@ -1,6 +1,6 @@
 package andi.u5d11.repositories;
 
-import andi.gestione_prenotazione_viaggi.entities.Prenotazione;
+import andi.u5d11.entities.Prenotazione;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

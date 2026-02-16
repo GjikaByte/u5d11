@@ -1,6 +1,6 @@
 package andi.u5d11.exceptions;
 
-import andi.gestione_prenotazione_viaggi.payloads.ErrorsPayload;
+import andi.u5d11.payloads.ErrorsPayload;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;

@@ -1,8 +1,8 @@
 package andi.u5d11.controllers;
 
-import andi.gestione_prenotazione_viaggi.entities.Dipendente;
-import andi.gestione_prenotazione_viaggi.payloads.DipendentePayload;
-import andi.gestione_prenotazione_viaggi.services.DipendenteService;
+import andi.u5d11.entities.Dipendente;
+import andi.u5d11.payloads.DipendentePayload;
+import andi.u5d11.services.DipendenteService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;

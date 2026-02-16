@@ -1,14 +1,14 @@
 package andi.u5d11.services;
 
-import andi.gestione_prenotazione_viaggi.entities.Dipendente;
-import andi.gestione_prenotazione_viaggi.entities.Prenotazione;
-import andi.gestione_prenotazione_viaggi.entities.Viaggio;
-import andi.gestione_prenotazione_viaggi.exceptions.BadRequestException;
-import andi.gestione_prenotazione_viaggi.exceptions.NotFoundException;
-import andi.gestione_prenotazione_viaggi.payloads.PrenotazionePayload;
-import andi.gestione_prenotazione_viaggi.repositories.DipendenteRepository;
-import andi.gestione_prenotazione_viaggi.repositories.PrenotazioneRepository;
-import andi.gestione_prenotazione_viaggi.repositories.ViaggioRepository;
+import andi.u5d11.entities.Dipendente;
+import andi.u5d11.entities.Prenotazione;
+import andi.u5d11.entities.Viaggio;
+import andi.u5d11.exceptions.BadRequestException;
+import andi.u5d11.exceptions.NotFoundException;
+import andi.u5d11.payloads.PrenotazionePayload;
+import andi.u5d11.repositories.DipendenteRepository;
+import andi.u5d11.repositories.PrenotazioneRepository;
+import andi.u5d11.repositories.ViaggioRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;

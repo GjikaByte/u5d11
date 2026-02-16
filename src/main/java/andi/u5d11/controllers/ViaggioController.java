@@ -1,9 +1,9 @@
 package andi.u5d11.controllers;
 
-import andi.gestione_prenotazione_viaggi.entities.Viaggio;
-import andi.gestione_prenotazione_viaggi.payloads.ViaggioPayload;
-import andi.gestione_prenotazione_viaggi.payloads.ViaggioStatoPayload;
-import andi.gestione_prenotazione_viaggi.services.ViaggioService;
+import andi.u5d11.entities.Viaggio;
+import andi.u5d11.payloads.ViaggioPayload;
+import andi.u5d11.payloads.ViaggioStatoPayload;
+import andi.u5d11.services.ViaggioService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;

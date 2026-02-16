@@ -1,10 +1,11 @@
 package andi.u5d11.services;
 
-import andi.gestione_prenotazione_viaggi.entities.Dipendente;
-import andi.gestione_prenotazione_viaggi.exceptions.BadRequestException;
-import andi.gestione_prenotazione_viaggi.exceptions.NotFoundException;
-import andi.gestione_prenotazione_viaggi.payloads.DipendentePayload;
-import andi.gestione_prenotazione_viaggi.repositories.DipendenteRepository;
+import andi.u5d11.entities.Dipendente;
+import andi.u5d11.exceptions.BadRequestException;
+import andi.u5d11.exceptions.NotFoundEmailException;
+import andi.u5d11.exceptions.NotFoundException;
+import andi.u5d11.payloads.DipendentePayload;
+import andi.u5d11.repositories.DipendenteRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -31,7 +32,7 @@ public class DipendenteService {
         this.dipendenteRepository.findByEmail(payload.getEmail()).ifPresent(autore -> {
             throw new BadRequestException("L'email " + autore.getEmail() + " è già in uso!");
         });
-        Dipendente newDipendente = new Dipendente(payload.getUsername(), payload.getNome(), payload.getCognome(), payload.getEmail());
+        Dipendente newDipendente = new Dipendente(payload.getUsername(), payload.getNome(), payload.getCognome(), payload.getEmail(), payload.getPassword());
         Dipendente savedDipendente = this.dipendenteRepository.save(newDipendente);
         log.info("Il dipendente con Cognome " + savedDipendente.getCognome() + " è stato salvato correttamente!");
         return savedDipendente;
@@ -73,7 +74,10 @@ public class DipendenteService {
         Dipendente found = this.findById(dipendenteId);
         this.dipendenteRepository.delete(found);
         log.info("Il dipendente con id " + dipendenteId + " è stato eliminato correttamente");
-
+    }
+    public Dipendente findByEmail(String email) {
+        return this.dipendenteRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundEmailException(email));
     }
 }
 
