@@ -1,6 +1,7 @@
 package andi.u5d11.services;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import andi.u5d11.entities.Dipendente;
 import andi.u5d11.exceptions.UnauthorizedException;
@@ -12,12 +13,15 @@ public class AuthServiceDipendente {
 
     private final DipendenteService dipendenteService;
     private final JWTToolsDipendente jwtTools;
+    private final PasswordEncoder bcrypt;
+
 
     @Autowired
-    public AuthServiceDipendente(DipendenteService dipendenteService, JWTToolsDipendente jwtTools) {
+    public AuthServiceDipendente(DipendenteService dipendenteService, JWTToolsDipendente jwtTools,PasswordEncoder bcrypt) {
 
         this.dipendenteService = dipendenteService;
         this.jwtTools = jwtTools;
+        this.bcrypt = bcrypt;
     }
 
     public String checkCredentialsAndGenerateToken(LoginDTO body) {
@@ -26,8 +30,8 @@ public class AuthServiceDipendente {
         Dipendente found = this.dipendenteService.findByEmail(body.email());
 
         // 1.2 Se esiste controllo se la sua password (quella nel DB) è uguale a quella nel body
-        // TODO: migliorare gestione password
-        if (found.getPassword().equals(body.password())) {
+
+        if (bcrypt.matches(body.password(), found.getPassword())) {
             // 2. Se credenziali OK
             // 2.1 Genero token
             String accessToken = jwtTools.generateToken(found);

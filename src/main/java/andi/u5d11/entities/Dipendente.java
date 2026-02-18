@@ -1,14 +1,17 @@
 package andi.u5d11.entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -16,7 +19,8 @@ import java.util.UUID;
 @NoArgsConstructor
 @Entity
 @Table(name = "dipendenti")
-public class Dipendente {
+@JsonIgnoreProperties({"password", "accountNonExpired", "accountNonLocked", "authorities", "credentialsNonExpired", "enabled"})
+public class Dipendente implements UserDetails {
     @Id
     @GeneratedValue
     @Setter(AccessLevel.NONE)
@@ -26,6 +30,8 @@ public class Dipendente {
     private String cognome;
     private String email;
     private String password;
+    @Enumerated(EnumType.STRING)
+    private Role role;
 
     public Dipendente(String username, String nome, String cognome, String email, String password) {
         this.username = username;
@@ -33,5 +39,15 @@ public class Dipendente {
         this.cognome = cognome;
         this.email = email;
         this.password = password;
+        this.role= Role.USER;
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        // Questo metodo deve restituire una collection di Authorities, cioè di RUOLI
+        // SimpleGrantedAuthority è una classe che ci permette di creare degli oggetti "ruolo" compatibili con questa collection
+        // Quindi passiamo il valore dell'enum a quel costruttore
+        return List.of(new SimpleGrantedAuthority(this.role.name()));
+        // return List.of(new SimpleGrantedAuthority("USER"));
     }
 }

@@ -12,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -21,10 +22,13 @@ import java.util.UUID;
 public class DipendenteService {
 
     private final DipendenteRepository dipendenteRepository;
+    private final PasswordEncoder bcrypt;
+
 
     @Autowired
-    public DipendenteService(DipendenteRepository dipendenteRepository) {
+    public DipendenteService(DipendenteRepository dipendenteRepository,PasswordEncoder bcrypt) {
         this.dipendenteRepository = dipendenteRepository;
+        this.bcrypt = bcrypt;
     }
 
     public Dipendente save(DipendentePayload payload) {
@@ -32,7 +36,7 @@ public class DipendenteService {
         this.dipendenteRepository.findByEmail(payload.getEmail()).ifPresent(autore -> {
             throw new BadRequestException("L'email " + autore.getEmail() + " è già in uso!");
         });
-        Dipendente newDipendente = new Dipendente(payload.getUsername(), payload.getNome(), payload.getCognome(), payload.getEmail(), payload.getPassword());
+        Dipendente newDipendente = new Dipendente(payload.getUsername(), payload.getNome(), payload.getCognome(), payload.getEmail(), bcrypt.encode(payload.getPassword()));
         Dipendente savedDipendente = this.dipendenteRepository.save(newDipendente);
         log.info("Il dipendente con Cognome " + savedDipendente.getCognome() + " è stato salvato correttamente!");
         return savedDipendente;
